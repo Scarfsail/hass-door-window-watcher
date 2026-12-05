@@ -6,6 +6,7 @@
     "build": "npm run build:card && npm run build:panel",
     "build:card": "vite build",
     "build:panel": "vite build -c vite.config.panel.ts",
+    "test": "vitest run",
     "watch": "vite build --watch --mode development"
   },
   "dependencies": {
@@ -17,6 +18,7 @@
   "devDependencies": {
     "vite": "^7.3.1",
     "typescript": "^5.7.2",
-    "ts-lit-plugin": "2.0.2"
+    "ts-lit-plugin": "2.0.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -8,6 +8,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { keyed } from 'lit/directives/keyed.js';
 import { getLocalizeFunction, LocalizeFunction } from "./localize";
 import { subscribeTicker } from "./ticker";
+import { entityDisplayName } from "./entity_name";
 
 /** Seconds the dialog waits after the alert clears before it closes itself. */
 const AUTO_CLOSE_SECONDS = 10;
@@ -74,13 +75,13 @@ export class DoorWindowWatcherDialog extends LitElement {
         this.closeAt = undefined;
     }
 
-    /** A new hass object redraws only when the alert entity (or, with "Show closed", a monitored entity) changed. */
+    /** A new hass object redraws only when the alert entity, a monitored entity (with "Show closed"), or formatEntityName changed. */
     protected shouldUpdate(changed: PropertyValues): boolean {
         if (!this._params) return changed.has("_params");
         if (!changed.has("hass") || changed.size > 1) return true;
 
         const oldHass = changed.get("hass") as HomeAssistant | undefined;
-        if (!oldHass) return true;
+        if (!oldHass || oldHass.formatEntityName !== this.hass.formatEntityName) return true;
 
         const ids = this.onlyOpen ? [this._params.entityId] : [this._params.entityId, ...this.monitoredEntityIds];
         return ids.some(id => oldHass.states[id] !== this.hass.states[id]);
@@ -446,7 +447,7 @@ export class DoorWindowWatcherDialog extends LitElement {
     }
 
     private renderRow(sensor: SensorInfo, group: RowGroup, now: number, localize: LocalizeFunction) {
-        const name = this.hass.states[sensor.entity_id]?.attributes.friendly_name ?? sensor.entity_id;
+        const name = entityDisplayName(this.hass, sensor.entity_id);
         const { opened_at, alert_at } = sensor;
 
         let value: string;
